@@ -66,9 +66,9 @@ export const outputStatusText = function (config: BotConfig): Promise<string> {
           textBlock += `    ${block.userName}: ${block.dates
             // Use DATE_SHORT so user knows the format we expect
             .map((d) => d.toLocaleString(DateTime.DATE_SHORT))
-            .join(", ")}`;
+            .join(", ")}\n`;
         }
-        textBlock += `\n\n`;
+        textBlock += `\n`;
       }
     }
 
