@@ -49,7 +49,7 @@ DATE must look like MM/DD/YYYY
         reservations are AVAILABLE
         https://disneyland.disney.go.com/entry-reservation/
 
-  me >  ${prefix} watch 01/04/2021
+  me >  ${prefix} watch 12/18/2022
 
   bot > :thumbsup: Watching Inspire Key
         reservations on Sun, Dec 18, 2022
