@@ -23,7 +23,7 @@ import {
 import {
   messageFromMsg,
   Msg,
-  sendChannelFromMessage,
+  sendChannelFromChannelId,
 } from "../bot/message/Msg";
 import { BotConfig } from "../config";
 import { ParkCalendarLookupLooper } from "../looper/ParkCalendarLookupLooper";
@@ -168,8 +168,7 @@ const alreadySeenResult = function (r1: WatchResult, r2: WatchResult): boolean {
 };
 
 const sideEffectWatchLoop = function (message: Msg) {
-  const discordMsg = messageFromMsg(message);
-  const sender = sendChannelFromMessage(discordMsg);
+  const { client } = messageFromMsg(message);
 
   ParkCalendarLookupLooper.loop((results) => {
     // For some reason, a single watch fires like 5 messages out.
@@ -195,7 +194,7 @@ const sideEffectWatchLoop = function (message: Msg) {
       const msg = outputParkAvailability(res.userId, res);
 
       // This alert message is uncached and thus uneditable by the robot.
-      sender
+      sendChannelFromChannelId(client, res.channelId)
         .send(msg)
         .then((newMessage) => {
           logger.log("WATCH: Fired alert message: ", {

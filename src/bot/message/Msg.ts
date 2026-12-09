@@ -15,6 +15,7 @@
  */
 
 import {
+  Client,
   Message,
   PartialMessage,
   PartialTextBasedChannelFields,
@@ -103,6 +104,21 @@ export const sendChannelFromMessage = function (
       return (channel as unknown as PartialTextBasedChannelFields)
         .send(messageText)
         .then((msg) => msgFromMessage(msg));
+    },
+  };
+};
+
+export const sendChannelFromChannelId = function (
+  client: Client,
+  channelId: string,
+): SendChannel {
+  return {
+    send: async function (messageText: string) {
+      const channel = await client.channels.fetch(channelId);
+      if (!channel || !channel.isSendable()) {
+        throw new Error(`Cannot send to channel ${channelId}`);
+      }
+      return channel.send(messageText).then((msg) => msgFromMessage(msg));
     },
   };
 };
