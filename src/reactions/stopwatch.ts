@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 
-import { MessageReaction, PartialMessageReaction } from "discord.js";
+import {
+  MessageReaction,
+  PartialMessageReaction,
+  PartialUser,
+  User,
+} from "discord.js";
 import { newLogger } from "../bot/logger";
 import { newReactionHandler } from "../bot/message/MessageHandler";
 import { reactionChannelFromMessage } from "../bot/message/Reaction";
@@ -34,6 +39,7 @@ export const ReactionStopWatchHandler = newReactionHandler(
     // @ts-ignore Unused but needed for function signature
     config: BotConfig,
     reaction: MessageReaction | PartialMessageReaction,
+    user: User | PartialUser,
   ) {
     const { message, emoji } = reaction;
     const targetMessageId = message.id;
@@ -54,6 +60,15 @@ export const ReactionStopWatchHandler = newReactionHandler(
         "Can't handle reaction for a non-alert message",
         targetMessageId,
       );
+      return;
+    }
+
+    // Only the watcher can stop their own watch
+    if (user.id !== cachedAlert.userId) {
+      logger.warn("Reaction from a user who does not own the watch", {
+        messageId: targetMessageId,
+        userId: user.id,
+      });
       return;
     }
 
