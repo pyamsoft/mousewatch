@@ -102,4 +102,12 @@ export const ParkWatchCache = {
   clearWatches: function (userId: string, magicKey: MagicKeyType): boolean {
     return removeWatches(userId, magicKey, undefined);
   },
+
+  removeExpiredWatches: function (today: DateTime) {
+    cache.forEach((e) => {
+      if (e.targetDate.valueOf() < today.valueOf()) {
+        cache.delete(e);
+      }
+    });
+  },
 };

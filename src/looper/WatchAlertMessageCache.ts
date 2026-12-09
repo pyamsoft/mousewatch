@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { DateTime } from "luxon";
 import { WatchResult } from "../commands/model/WatchResult";
 
 const cache: Record<string, WatchResult | undefined> = {};
@@ -48,4 +49,12 @@ export const WatchAlertMessageCache = {
     }
   },
 
+  removeExpiredAlerts: function (today: DateTime) {
+    for (const key of Object.keys(cache)) {
+      const value = cache[key];
+      if (!value || value.targetDate.valueOf() < today.valueOf()) {
+        delete cache[key];
+      }
+    }
+  },
 };

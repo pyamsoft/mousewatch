@@ -20,8 +20,10 @@ import {
   createResultFromEntry,
   WatchResult,
 } from "../commands/model/WatchResult";
+import { cleanDate } from "./DateParser";
 import { ParkCalendarLookupHandler } from "./ParkCalendarLooupHandler";
 import { ParkWatchCache } from "./ParkWatchCache";
+import { WatchAlertMessageCache } from "./WatchAlertMessageCache";
 
 const logger = newLogger("ParkCalendarLookupLooper");
 
@@ -65,6 +67,9 @@ export const ParkCalendarLookupLooper = {
 
     logger.log("Begin loop!");
     beginLooping(() => {
+      ParkWatchCache.removeExpiredWatches(cleanDate(DateTime.now()));
+      WatchAlertMessageCache.removeExpiredAlerts(cleanDate(DateTime.now()));
+
       logger.log("Loop run: Get all keys and fetch calendar info");
       const magicKeys = ParkWatchCache.targetCalendars();
       const jobs: Promise<ReadonlyArray<WatchResult>>[] = [];
