@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { DateTime } from "luxon";
 import { newLogger } from "../bot/logger";
 import {
   createResultFromEntry,
@@ -70,7 +71,12 @@ export const ParkCalendarLookupLooper = {
 
       for (const magicKey of magicKeys) {
         const entries = ParkWatchCache.magicKeyWatches(magicKey);
-        const dates = entries.map((e) => e.targetDate);
+        const dates: DateTime[] = [];
+        for (const e of entries) {
+          if (!dates.some((d) => d.valueOf() === e.targetDate.valueOf())) {
+            dates.push(e.targetDate);
+          }
+        }
 
         logger.log("Lookup dates for watch entries: ", entries);
 
@@ -78,13 +84,13 @@ export const ParkCalendarLookupLooper = {
           ParkCalendarLookupHandler.lookup(magicKey, dates).then((lookup) => {
             const results: WatchResult[] = [];
 
-            for (const res of lookup) {
-              const entry = entries.find(
-                (e) =>
-                  e.targetDate.valueOf() === res.targetDate.valueOf() &&
-                  e.magicKey === res.magicKey,
+            for (const entry of entries) {
+              const res = lookup.find(
+                (r) =>
+                  r.targetDate.valueOf() === entry.targetDate.valueOf() &&
+                  r.magicKey === entry.magicKey,
               );
-              if (entry) {
+              if (res) {
                 results.push(createResultFromEntry(entry, res.parkResponse));
               }
             }
