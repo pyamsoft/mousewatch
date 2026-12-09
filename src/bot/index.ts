@@ -145,23 +145,13 @@ export const initializeBot = function (config: BotConfig): DiscordBot {
         client.on(MessageEventTypes.REACTION, messageReactionHandler);
       };
 
-      const errorHandler = function (error: Error) {
-        logger.error(error, "BOT ERROR");
-        client.off("clientReady", readyHandler);
+      let stopped = false;
+      const stopWatching = function () {
+        if (stopped) {
+          return;
+        }
+        stopped = true;
 
-        client.off(MessageEventTypes.CREATE, messageHandler);
-        client.off(MessageEventTypes.UPDATE, messageUpdateHandler);
-
-        client.off(MessageEventTypes.REACTION, messageReactionHandler);
-
-        onStop();
-      };
-
-      client.on("error", errorHandler);
-
-      logger.log("Wait until bot is ready");
-      client.once("clientReady", readyHandler);
-      return newListener(() => {
         logger.log("Stop watching for messages");
         client.off("clientReady", readyHandler);
 
@@ -170,8 +160,36 @@ export const initializeBot = function (config: BotConfig): DiscordBot {
 
         client.off(MessageEventTypes.REACTION, messageReactionHandler);
 
+        client.off("error", errorHandler);
+        client.off("invalidated", invalidatedHandler);
         onStop();
-      });
+      };
+
+      // discord.js recovers from client errors on its own, keep handling messages
+      const errorHandler = function (error: Error) {
+        logger.error(error, "BOT ERROR");
+      };
+
+      // The session cannot be resumed, so shut down and let the process supervisor restart
+      const invalidatedHandler = function () {
+        logger.error(new Error("Session invalidated"), "BOT INVALIDATED");
+        stopWatching();
+        client
+          .destroy()
+          .catch((e) => {
+            logger.error(e, "Failed destroying client");
+          })
+          .finally(() => {
+            process.exit(1);
+          });
+      };
+
+      client.on("error", errorHandler);
+      client.on("invalidated", invalidatedHandler);
+
+      logger.log("Wait until bot is ready");
+      client.once("clientReady", readyHandler);
+      return newListener(stopWatching);
     },
     login: async function () {
       const { token } = config;
