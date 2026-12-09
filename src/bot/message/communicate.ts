@@ -287,23 +287,27 @@ export const sendMessage = async function (
   },
 ): Promise<ReadonlyArray<Msg>> {
   if (content.objectType === "CommunicationMessage") {
-    // Plain text message
-    return postMessageToPublicChannel(
-      receivedMessageId,
-      channel,
-      content.message,
-      {
-        ...env,
-        cacheKey: GLOBAL_CACHE_KEY,
-        cacheResult: true,
-      },
-    ).then((msg) => {
-      if (msg) {
-        return ensureArray(msg);
-      } else {
-        return [];
-      }
-    });
+    // Plain text message replaces any previous keyed output
+    return deleteOldMessages(receivedMessageId, [GLOBAL_CACHE_KEY], env)
+      .then(() =>
+        postMessageToPublicChannel(
+          receivedMessageId,
+          channel,
+          content.message,
+          {
+            ...env,
+            cacheKey: GLOBAL_CACHE_KEY,
+            cacheResult: true,
+          },
+        ),
+      )
+      .then((msg) => {
+        if (msg) {
+          return ensureArray(msg);
+        } else {
+          return [];
+        }
+      });
   } else {
     const { data } = content;
     // Delete any old messages first
