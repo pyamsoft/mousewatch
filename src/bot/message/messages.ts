@@ -176,9 +176,11 @@ export const handleBotMessage = function (
     }
   }
 
-  Promise.all(work).then((outputs) =>
-    sendMessageAfterParsing(outputs, msg, sendChannel, env),
-  );
+  Promise.all(work)
+    .then((outputs) => sendMessageAfterParsing(outputs, msg, sendChannel, env))
+    .catch((e) => {
+      logger.error(e, "Error handling message: ", logMsg(msg));
+    });
 };
 
 export const handleBotMessageReaction = function (

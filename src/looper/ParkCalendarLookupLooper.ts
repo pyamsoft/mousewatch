@@ -105,11 +105,15 @@ export const ParkCalendarLookupLooper = {
         );
       }
 
-      Promise.all(jobs).then((results) => {
-        for (const watchResults of results) {
-          onResultsReceived(watchResults);
-        }
-      });
+      Promise.all(jobs)
+        .then((results) => {
+          for (const watchResults of results) {
+            onResultsReceived(watchResults);
+          }
+        })
+        .catch((e) => {
+          logger.error(e, "Error running watch loop");
+        });
     });
   },
 
