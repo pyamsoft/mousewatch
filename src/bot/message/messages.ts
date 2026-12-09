@@ -109,6 +109,14 @@ export const handleBotMessage = function (
     return;
   }
 
+  if (message.partial || optionalOldMessage?.partial) {
+    logger.warn("Message not cached, drop it: ", {
+      id: message.id,
+      eventType,
+    });
+    return;
+  }
+
   const msg = msgFromMessage(message);
 
   // Normal message handling
