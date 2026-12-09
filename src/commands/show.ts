@@ -64,7 +64,9 @@ export const ShowHandler = newMessageHandler(
       (results) => {
         const messages: Record<string, string> = {};
         for (const d of dateList) {
-          const res = results.find((r) => d === r.targetDate);
+          const res = results.find(
+            (r) => d.valueOf() === r.targetDate.valueOf(),
+          );
           const key = d.toISO();
           if (!key) {
             continue;
