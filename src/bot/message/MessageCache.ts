@@ -75,6 +75,10 @@ export const createMessageCache = function (
           oldData[keyed] = undefined;
         }
       }
+
+      if (Object.values(oldData).every((v) => !v)) {
+        delete cache[id];
+      }
     }
   };
 
@@ -145,7 +149,7 @@ export const createMessageCache = function (
       invalidateCache();
     },
     removeAll: function (messageId: string) {
-      cache[messageId] = undefined;
+      delete cache[messageId];
 
       // Remove stale
       invalidateCache();
