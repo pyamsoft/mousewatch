@@ -81,16 +81,16 @@ export const WatchHandler = newMessageHandler(
     },
   ) {
     const { currentCommand, oldCommand, message } = command;
+    if (oldCommand) {
+      // Cancel any old watches
+      cancelOldWatches(message, oldCommand);
+    }
+
     if (
       currentCommand.isHelpCommand ||
       currentCommand.type !== ParkCommandType.WATCH
     ) {
       return;
-    }
-
-    if (oldCommand) {
-      // Cancel any old watches
-      cancelOldWatches(message, oldCommand);
     }
 
     logger.log("Handle watch message", currentCommand);
