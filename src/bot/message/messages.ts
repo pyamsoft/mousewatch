@@ -117,6 +117,12 @@ export const handleBotMessage = function (
     return;
   }
 
+  // Embed unfurls and pins also fire updates without changing the text
+  if (optionalOldMessage && optionalOldMessage.content === message.content) {
+    logger.log("Message content unchanged, ignore update: ", message.id);
+    return;
+  }
+
   const msg = msgFromMessage(message);
 
   // Normal message handling
