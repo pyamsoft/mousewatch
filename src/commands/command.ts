@@ -137,7 +137,9 @@ export const stringContentToParkCommand = function (
 const specialParseDate = function (dateString: string): DateTime | undefined {
   const specialCaseString = dateString.toLowerCase().trim();
   let date: DateTime | undefined;
-  if (specialCaseString === "tomorrow") {
+  if (specialCaseString === "today") {
+    date = DateTime.now();
+  } else if (specialCaseString === "tomorrow") {
     date = DateTime.now().plus({ day: 1 });
   } else if (specialCaseString === "next-week") {
     date = DateTime.now().plus({ week: 1 });
